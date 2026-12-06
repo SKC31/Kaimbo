@@ -1,1089 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kaimbo's Portfolio</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --primary-green: #22c55e;
-            --green-glow: rgba(34, 197, 94, 0.08);
-            --dark-bg: #0f0f0f;
-            --section-bg: #0f0f0f;
-            --card-bg: #0f0f0f;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --text-white: #ffffff;
-            --text-gray: #cccccc;
-        }
-
-        body {
-            font-family: 'Courier New', Courier, monospace;
-            background-color: var(--dark-bg);
-            color: var(--text-white);
-            overflow-x: hidden;
-        }
-
-        html { scroll-behavior: smooth; }
-
-        /* ══════════════════════════════
-           HAMBURGER BUTTON (mobile only)
-        ══════════════════════════════ */
-        .hamburger {
-            display: none;
-            position: fixed;
-            top: 18px;
-            left: 18px;
-            z-index: 2000;
-            background: transparent;
-            border: 1.5px solid var(--primary-green);
-            border-radius: 8px;
-            width: 42px;
-            height: 42px;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            cursor: pointer;
-            padding: 8px;
-        }
-
-        .hamburger span {
-            display: block;
-            width: 22px;
-            height: 2px;
-            background: var(--text-white);
-            border-radius: 2px;
-            transition: all 0.3s ease;
-        }
-
-        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .hamburger.open span:nth-child(2) { opacity: 0; }
-        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-        /* ══════════════════════════════
-           MOBILE NAV OVERLAY
-        ══════════════════════════════ */
-        .mobile-nav-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.97);
-            z-index: 1500;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mobile-nav-overlay.open { display: flex; }
-
-        .mobile-nav-overlay .nav-link {
-            font-size: 20px;
-            padding: 18px 0;
-            width: 100%;
-            text-align: center;
-            border-bottom: 1px solid rgba(34,197,94,0.15);
-        }
-
-        .mobile-nav-overlay .nav-link:last-child { border-bottom: none; }
-
-        /* ══════════════════════════════
-           DESKTOP SIDEBAR
-        ══════════════════════════════ */
-        .sidebar {
-            position: fixed;
-            left: 40px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: var(--card-bg);
-            border: 1.5px solid var(--primary-green);
-            border-radius: 18px;
-            padding: 28px 24px 28px 20px;
-            z-index: 1000;
-            min-width: 110px;
-            box-shadow: 0 0 24px rgba(34, 197, 94, 0.08);
-        }
-
-        .nav-link {
-            display: block;
-            color: var(--text-white);
-            text-decoration: none;
-            padding: 10px 0;
-            margin: 0;
-            transition: color 0.2s;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            font-weight: 400;
-            background: transparent;
-            position: relative;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 6px;
-            left: 0;
-            width: 0;
-            height: 1px;
-            background: var(--primary-green);
-            transition: width 0.25s ease;
-        }
-
-        .nav-link:hover::after,
-        .nav-link.active::after {
-            width: 100%;
-        }
-
-        .nav-link:hover,
-        .nav-link.active { color: var(--primary-green); background: transparent; }
-
-        /* ══════════════════════════════
-           MAIN CONTENT
-        ══════════════════════════════ */
-        .content {
-            margin-left: 220px;
-            padding: 60px 80px;
-            max-width: 1200px;
-        }
-
-        section {
-            min-height: 100vh;
-            padding: 110px 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-        }
-
-        /* Green divider lines between all sections */
-        section + section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--primary-green), transparent);
-            opacity: 0.5;
-        }
-
-        .section-title {
-            color: var(--primary-green);
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            font-style: italic;
-            font-weight: 400;
-            margin-bottom: 48px;
-            letter-spacing: 0.02em;
-            display: inline-block;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(34, 197, 94, 0.35);
-        }
-
-        /* ══════════════════════════════
-           HOME
-        ══════════════════════════════ */
-        #home { justify-content: center; align-items: center; text-align: center; }
-
-        .hero-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 40px;
-        }
-
-        .profile-image-container {
-            width: 370px;
-            height: 400px;
-            border-radius: 50px;
-            overflow: hidden;
-            background: var(--card-bg);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .profile-image { width: 100%; height: 100%; object-fit: cover; }
-
-        .intro-text-container { text-align: left; max-width: 600px; }
-
-        .initializing-text {
-            color: var(--primary-green);
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-
-        .initializing-text::before { content: '> '; }
-
-        .intro-text {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 17px;
-            line-height: 1.75;
-            color: var(--text-white);
-        }
-
-        .typed-cursor {
-            display: inline-block;
-            width: 10px;
-            height: 20px;
-            background: var(--primary-green);
-            margin-left: 5px;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 50% { opacity: 1; }
-            51%, 100% { opacity: 0; }
-        }
-
-        /* ══════════════════════════════
-           ABOUT
-        ══════════════════════════════ */
-        .about-text {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 17px;
-            line-height: 1.75;
-            color: var(--text-white);
-            max-width: 900px;
-        }
-
-        /* ══════════════════════════════
-           SKILLS
-        ══════════════════════════════ */
-        .skills-container { position: relative; max-width: 700px; }
-
-        .skills-card {
-            background: var(--card-bg);
-            border: 2px solid var(--primary-green);
-            border-radius: 18px;
-            padding: 40px;
-            position: relative;
-            box-shadow: 0 0 32px rgba(34, 197, 94, 0.07);
-        }
-
-        .skills-scroll-area {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            overflow-x: auto;
-            scroll-behavior: smooth;
-            display: flex;
-            gap: 40px;
-            scrollbar-width: thin;
-            scrollbar-color: var(--primary-green) #e0e0e0;
-        }
-
-        .skills-scroll-area::-webkit-scrollbar { height: 8px; }
-        .skills-scroll-area::-webkit-scrollbar-track { background: #e0e0e0; border-radius: 10px; }
-        .skills-scroll-area::-webkit-scrollbar-thumb { background: var(--primary-green); border-radius: 10px; }
-
-        .skill-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 150px;
-            text-align: center;
-        }
-
-        .skill-icon {
-            width: 80px;
-            height: 80px;
-            margin-bottom: 15px;
-            background: #f0f0f0;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 40px;
-        }
-
-        .skill-icon img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-
-        .skill-name {
-            color: #333;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .scroll-indicator {
-            margin-top: 30px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--primary-green);
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .scroll-arrow {
-            font-size: 24px;
-            animation: slideRight 1.5s ease-in-out infinite;
-        }
-
-        @keyframes slideRight {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(10px); }
-        }
-
-        /* ══════════════════════════════
-           QUALIFICATIONS
-        ══════════════════════════════ */
-        .qualifications-grid {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 60px;
-            align-items: start;
-        }
-
-        .qual-column h3 {
-            color: var(--primary-green);
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            font-style: italic;
-            font-weight: 400;
-            margin-bottom: 30px;
-            line-height: 1.4;
-        }
-
-        .qual-item {
-            margin-bottom: 20px;
-            padding-left: 20px;
-            position: relative;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        .qual-item::before {
-            content: '>';
-            color: var(--primary-green);
-            position: absolute;
-            left: 0;
-            font-weight: 700;
-        }
-
-        .qual-title {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--text-white);
-            margin-bottom: 5px;
-            letter-spacing: 0.02em;
-            line-height: 1.5;
-        }
-
-        .qual-subtitle {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--text-white);
-            letter-spacing: 0.02em;
-        }
-
-        .divider { width: 1.5px; background: var(--primary-green); height: 100%; }
-
-        /* ══════════════════════════════
-           EXPERIENCE
-        ══════════════════════════════ */
-        .experience-item {
-            margin-bottom: 44px;
-            padding-left: 20px;
-            border-left: 2px solid rgba(34, 197, 94, 0.3);
-            transition: border-color 0.2s;
-        }
-
-        .experience-item:hover {
-            border-left-color: var(--primary-green);
-        }
-
-        .job-title {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 17px;
-            font-weight: 400;
-            color: var(--text-white);
-            line-height: 1.5;
-        }
-
-        .company-name { color: var(--primary-green); }
-
-        .job-period {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 17px;
-            font-weight: 400;
-            color: var(--text-white);
-            margin-top: 2px;
-        }
-
-        /* ══════════════════════════════
-           HOBBIES
-        ══════════════════════════════ */
-        .hobbies-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: flex-start;
-        }
-
-        .hobby-card {
-            flex: 1;
-            min-width: 180px;
-            height: 180px;
-            background: var(--card-bg);
-            border: 1px solid var(--border-subtle);
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            transition: all 0.3s ease;
-            cursor: default;
-        }
-
-        .hobby-card:hover {
-            border-color: var(--primary-green);
-            background: var(--green-glow);
-            transform: translateY(-5px);
-            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.1);
-        }
-
-        .hobby-icon { font-size: 32px; }
-
-        .hobby-name {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 14px;
-            letter-spacing: 2px;
-            color: var(--text-white);
-            font-weight: bold;
-        }
-
-        /* ══════════════════════════════
-           CONTACT
-        ══════════════════════════════ */
-        .contact-list { display: flex; flex-direction: column; gap: 32px; }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 22px;
-        }
-
-        .contact-icon {
-            width: 52px;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .contact-icon img { width: 100%; height: 100%; object-fit: contain; }
-
-        .contact-text {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 17px;
-            font-weight: 400;
-            color: var(--text-white);
-        }
-
-        /* ══════════════════════════════
-           PROJECTS
-        ══════════════════════════════ */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 28px;
-        }
-
-        .project-card {
-            background: var(--card-bg);
-            border: 1.5px solid rgba(34, 197, 94, 0.25);
-            border-radius: 16px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .project-card:hover {
-            border-color: var(--primary-green);
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px rgba(34, 197, 94, 0.1);
-        }
-
-        .project-screenshot {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            display: block;
-            background: #111;
-            border-bottom: 1px solid rgba(34, 197, 94, 0.15);
-        }
-
-        .project-screenshot-placeholder {
-            width: 100%;
-            height: 180px;
-            background: #111;
-            border-bottom: 1px solid rgba(34, 197, 94, 0.15);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: rgba(34, 197, 94, 0.3);
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 12px;
-            letter-spacing: 0.1em;
-        }
-
-        .project-body {
-            padding: 22px 24px;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            gap: 10px;
-        }
-
-        .project-name {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-white);
-            letter-spacing: 0.02em;
-        }
-
-        .project-description {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13px;
-            line-height: 1.65;
-            color: var(--text-gray);
-            flex: 1;
-        }
-
-        .project-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 4px;
-        }
-
-        .project-tag {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--primary-green);
-            background: rgba(34, 197, 94, 0.08);
-            border: 1px solid rgba(34, 197, 94, 0.25);
-            border-radius: 4px;
-            padding: 3px 8px;
-            letter-spacing: 0.05em;
-        }
-
-        .project-links {
-            display: flex;
-            gap: 16px;
-            margin-top: 8px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .project-link {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-white);
-            text-decoration: none;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            transition: color 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .project-link:hover { color: var(--primary-green); }
-
-        .project-link .link-arrow { color: var(--primary-green); }
-
-        /* ══════════════════════════════
-           TABLET  (≤ 900px)
-        ══════════════════════════════ */
-        @media (max-width: 900px) {
-            .sidebar { left: 16px; padding: 20px 14px 20px 12px; min-width: 90px; }
-            .nav-link { font-size: 12px; padding: 8px 0; }
-            .content { margin-left: 160px; padding: 50px 30px; }
-            .profile-image-container { width: 280px; height: 300px; }
-            .skills-container { max-width: 100%; }
-            .qualifications-grid { gap: 30px; }
-        }
-
-        /* ══════════════════════════════
-           MOBILE  (≤ 600px)
-        ══════════════════════════════ */
-        @media (max-width: 600px) {
-
-            /* Show hamburger, hide desktop sidebar */
-            .hamburger { display: flex; }
-            .sidebar { display: none; }
-
-            /* Full-width content */
-            .content { margin-left: 0; padding: 80px 20px 40px 20px; }
-
-            section { min-height: auto; padding: 60px 0; }
-
-            /* Home */
-            #home { align-items: flex-start; text-align: left; padding-top: 20px; }
-
-            .hero-container { align-items: flex-start; gap: 28px; width: 100%; }
-
-            .profile-image-container { width: 100%; height: 260px; border-radius: 24px; }
-
-            .intro-text-container { max-width: 100%; }
-            .intro-text { font-size: 15px; }
-
-            /* About */
-            .about-text { font-size: 15px; }
-
-            /* Skills */
-            .skills-container { max-width: 100%; width: 100%; }
-            .skills-card { padding: 20px 16px; border-radius: 14px; }
-            .skills-scroll-area { padding: 16px; gap: 24px; }
-            .skill-item { min-width: 110px; }
-            .skill-icon { width: 60px; height: 60px; }
-            .skill-name { font-size: 12px; }
-
-            /* Qualifications — single column */
-            .qualifications-grid { grid-template-columns: 1fr; gap: 36px; }
-            .divider { display: none; }
-            .qual-column h3 { font-size: 13px; }
-            .qual-title { font-size: 12px; }
-            .qual-subtitle { font-size: 12px; }
-
-            /* Experience */
-            .job-title { font-size: 15px; }
-            .job-period { font-size: 15px; }
-
-            /* Hobbies — 2-column grid */
-            .hobbies-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-            .hobby-card { min-width: unset; height: 140px; }
-            .hobby-icon { font-size: 26px; }
-            .hobby-name { font-size: 12px; letter-spacing: 1px; }
-
-            /* Projects — single column on mobile */
-            .projects-grid { grid-template-columns: 1fr; gap: 20px; }
-            .project-screenshot,
-            .project-screenshot-placeholder { height: 160px; }
-            .project-body { padding: 16px 18px; }
-            .project-name { font-size: 14px; }
-            .project-description { font-size: 12px; }
-
-            /* Contact */
-            .contact-text { font-size: 14px; word-break: break-all; }
-            .contact-icon { width: 40px; height: 40px; }
-            .contact-item { gap: 14px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaimbo Sikelete — Software Engineer &amp; UX/UI Designer</title>
+<meta name="description" content="Kaimbo Sikelete is a software engineer and UX/UI designer in Lusaka, Zambia, building full-stack systems, AI-powered retrieval pipelines and human-centred interfaces. Founder of VOLTBIT Software.">
+<meta name="theme-color" content="#F5FBF4">
+<meta property="og:title" content="Kaimbo Sikelete — Software Engineer &amp; UX/UI Designer">
+<meta property="og:description" content="Full-stack web systems, AI-powered retrieval pipelines and crafted interfaces. Lusaka, Zambia.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2314422D'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-style='italic' text-anchor='middle' fill='%23F5FBF4'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
-    <!-- Hamburger (mobile) -->
-    <button class="hamburger" id="hamburger" aria-label="Open menu">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
-
-    <!-- Mobile Nav Overlay -->
-    <div class="mobile-nav-overlay" id="mobileNav">
-        <a href="#home"           class="nav-link">Home</a>
-        <a href="#about"          class="nav-link">About Me</a>
-        <a href="#skills"         class="nav-link">Skills</a>
-        <a href="#projects"       class="nav-link">Projects</a>
-        <a href="#qualifications" class="nav-link">Qualifications</a>
-        <a href="#experience"     class="nav-link">Experience</a>
-        <a href="#hobbies"        class="nav-link">Hobbies</a>
-        <a href="#contact"        class="nav-link">Contact</a>
-    </div>
-
-    <!-- Desktop Sidebar -->
-    <nav class="sidebar">
-        <a href="#home"           class="nav-link active">Home</a>
-        <a href="#about"          class="nav-link">About Me</a>
-        <a href="#skills"         class="nav-link">Skills</a>
-        <a href="#projects"       class="nav-link">Projects</a>
-        <a href="#qualifications" class="nav-link">Qualifications</a>
-        <a href="#experience"     class="nav-link">Experience</a>
-        <a href="#hobbies"        class="nav-link">Hobbies</a>
-        <a href="#contact"        class="nav-link">Contact</a>
+<header class="site-header">
+  <div class="nav-bar">
+    <a href="#top" class="brand"><span class="title-md name">Kaimbo Sikelete</span><span class="label-md c-variant loc">LUSAKA, ZM</span></a>
+    <nav aria-label="Primary Navigation" class="nav-links label-lg">
+      <a href="#about">About</a><a href="#work">Selected Work</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#education">Education</a>
+      <a href="#contact" class="nav-cta">Contact</a>
     </nav>
+    <div class="mobile-actions">
+      <a href="#work" class="m-work label-md">Work</a>
+      <button id="menu-btn" class="menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer"><svg class="icon i-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg><svg class="icon i-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+  </div>
+  <nav id="mobile-drawer" class="mobile-drawer label-lg" aria-label="Mobile Navigation">
+    <a href="#about"><span>02 / About</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a><a href="#work"><span>03 / Selected Work</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a><a href="#skills"><span>04 / Technical Skills</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a><a href="#experience"><span>05 / Experience</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a><a href="#education"><span>06 / Education</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></a>
+    <a href="#contact"><span>07 / Contact</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></a>
+  </nav>
+</header>
 
-    <!-- Main Content -->
-    <main class="content">
+<main id="top">
+<section class="hero" aria-labelledby="hero-heading">
+ <div class="wrap">
+  <div class="hero-d">
+   <div class="grid12 hero-top">
+    <div class="l">
+     <div class="hero-eyebrow"><span class="label-md upper c-secondary">01 / PORTFOLIO MONOGRAPH</span><span class="rule"></span><span class="label-md upper c-variant">SOFTWARE ENGINEER &amp; UX/UI DESIGNER</span></div>
+     <h1 id="hero-heading" class="display-xl balance">Kaimbo <span class="italic c-primary">Sikelete</span></h1>
+    </div>
+    <div class="r"><span class="label-md upper c-variant">FOUNDER, VOLTBIT SOFTWARE</span><span class="label-md c-primary">4TH YEAR BSc SOFTWARE ENGINEERING — UNZA</span></div>
+   </div>
+   <div class="grid12 hero-main">
+    <div class="hero-copy">
+     <p class="headline-md lead pretty">Architecting full-stack web systems and human-centered interfaces, from relational databases and AI-powered retrieval pipelines to crafted front-end experiences.</p>
+     <p class="body-lg c-variant sub pretty">Based in Lusaka, Zambia. Combining systems engineering rigor with deliberate visual design to build and ship reliable software from concept through cloud deployment.</p>
+     <div class="hero-actions">
+      <a href="#work" class="btn btn-primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9h-2v6.59L5.41 4 4 5.41 15.59 17H9v2h10z"/></svg><span>Explore Selected Work</span></a>
+      <a href="#contact" class="btn btn-secondary"><span>Get in Touch</span></a>
+      <a href="https://voltbitsoftware.com/" target="_blank" rel="noopener noreferrer" class="link tertiary"><span>VOLTBIT Software</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a>
+     </div>
+     <div class="strip">
+      <div><span class="label-md upper c-variant">DISCIPLINE</span><span class="title-md">Full-Stack &amp; UI/UX</span></div>
+      <div><span class="label-md upper c-variant">FOCUS</span><span class="title-md">AI Systems &amp; Web Apps</span></div>
+      <div><span class="label-md upper c-variant">AFFILIATION</span><span class="title-md">ICTAZ Member</span></div>
+     </div>
+    </div>
+    <div class="portrait-col"><figure>
+      <div class="plate-img ar-45"><img src="assets/images/portrait.jpg" alt="Portrait of Kaimbo Sikelete, Software Engineer and UX/UI Designer" width="1000" height="1457" decoding="async" fetchpriority="high"></div>
+      <figcaption><span class="label-md c-variant">KAIMBO SIKELETE — LUSAKA</span><span class="label-md c-secondary tnum">15°25&#39;S 28°17&#39;E</span></figcaption>
+    </figure></div>
+   </div>
+  </div>
+  <div class="hero-m">
+   <div class="row"><span class="label-md upper c-secondary">01 / MONOGRAPH</span><span class="label-md upper c-variant">LUSAKA, ZM</span></div>
+   <div class="stack" style="gap:8px"><span class="label-md upper c-primary">SOFTWARE ENGINEER &amp; UX/UI DESIGNER</span>
+    <h1 class="display-xl">Kaimbo <span class="italic c-primary">Sikelete</span></h1></div>
+   <figure><div class="plate-img ar-43"><img src="assets/images/portrait.jpg" alt="Portrait of Kaimbo Sikelete" width="1000" height="1457" decoding="async"></div>
+    <figcaption><span class="label-md c-variant">FOUNDER, VOLTBIT SOFTWARE</span><span class="label-md c-secondary tnum">UNZA 4TH YR</span></figcaption></figure>
+   <p class="body-md intro intro-m pretty">Architecting full-stack web systems and human-centered interfaces—from PostgreSQL &amp; AI retrieval pipelines to crafted front-end experiences.</p>
+   <p class="body-md intro intro-d pretty">Architecting full-stack web systems and human-centered interfaces — from relational databases and AI-powered retrieval pipelines to crafted front-end experiences. Based in Lusaka, Zambia, combining systems engineering rigor with deliberate visual design.</p>
+   <div class="btns"><a href="#work" class="btn btn-primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9h-2v6.59L5.41 4 4 5.41 15.59 17H9v2h10z"/></svg><span>Explore Selected Work</span></a><a href="#contact" class="btn btn-secondary"><span>Get in Touch</span></a></div>
+  </div>
+ </div>
+</section>
 
-        <!-- Home -->
-        <section id="home">
-            <div class="hero-container">
-                <div class="profile-image-container">
-                    <img src="Potrait.png" alt="Kaimbo Sikelete" class="profile-image">
-                </div>
-                <div class="intro-text-container">
-                    <div class="initializing-text">Initializing intro...</div>
-                    <div class="intro-text" id="typedText">
-                        <span id="typedContent"></span><span class="typed-cursor"></span>
-                    </div>
-                </div>
-            </div>
-        </section>
+<section id="about" class="section about wrap" aria-labelledby="about-heading">
+ <div class="grid12">
+  <div class="a-l"><span class="label-md upper c-secondary"><span class="d-only">02 / ABOUT &amp; PHILOSOPHY</span><span class="m-only">02 / ABOUT</span></span>
+   <h2 id="about-heading" class="headline-lg balance">Engineering rigor meets deliberate design.</h2></div>
+  <div class="a-r">
+   <blockquote class="quote"><p class="headline-sm pretty">“Good software is legible twice: once in how cleanly its architecture scales underneath, and once in how effortlessly a person understands it on screen.”</p></blockquote>
+   <div class="about-cols">
+    <p class="body-md pretty"><span class="d-only">I am a 4th-year Software Engineering student at the University of Zambia and founder of VOLTBIT Software, with hands-on experience taking real-world, full-stack software systems from initial concept and Figma prototyping through relational database design, API integration, and cloud deployment on Vercel, Render, and Supabase.</span><span class="m-only">4th-year Software Engineering student at the University of Zambia and founder of VOLTBIT Software. Experienced in taking full-stack systems from Figma prototyping through relational database design, API integration, and cloud deployment on Vercel, Render, and Supabase.</span></p>
+    <p class="body-md pretty"><span class="d-only">I actively incorporate AI-assisted development tools into my engineering workflow to accelerate prototyping, debugging, and architecture exploration, while staying deeply interested in applying practical AI (such as RAG and Text-to-SQL) to real-world operational challenges.</span><span class="m-only">Actively integrates AI-assisted workflows (Claude) for prototyping and debugging, with a strong focus on applying practical AI like RAG and Text-to-SQL to real-world problems.</span></p>
+   </div>
+  </div>
+ </div>
+</section>
 
-        <!-- About Me -->
-        <section id="about">
-            <h2 class="section-title">About Me</h2>
-            <p class="about-text">
-                Software Engineering student & UX/UI Designer. I build scalable web solutions with a 
-                focus on clean architecture and intuitive user journeys. From technical documentation 
-                to GitHub-driven collaboration and Vercel deployments, I bridge the gap between 
-                complex system logic and user-centric UI. I'm driven by the challenge of turning 
-                technical problems into elegant, real-world solutions.
-            </p>
-        </section>
+<section id="work" class="section wrap" aria-labelledby="work-heading">
+ <div class="work-head">
+  <div class="t"><span class="label-md upper c-secondary">03 / SELECTED WORK</span><h2 id="work-heading" class="display-lg">Case Studies &amp; Systems</h2></div>
+  <div class="tabs" role="group" aria-label="Filter projects by discipline">
+   <button type="button" class="tab label-md" data-filter="all" aria-pressed="true" aria-selected="true">All (07)</button>
+   <button type="button" class="tab label-md" data-filter="ai-systems" aria-pressed="false" aria-selected="false">Full-Stack &amp; AI</button>
+   <button type="button" class="tab label-md" data-filter="product-ui" aria-pressed="false" aria-selected="false">Product &amp; UI/UX</button>
+  </div>
+ </div>
+ <div class="cases">
+  <article data-category="ai-systems" class="project-item grid12 case-wide rev"><div class="body">
+  <div class="case-meta"><span class="label-md c-secondary tnum">CASE 01 — AI &amp; DATA SYSTEMS</span><span class="label-md c-variant right">FULL-STACK POC</span></div>
+  <h3 class="headline-lg c-on balance">Business AI — RAG &amp; Text-to-SQL System</h3>
+  <p class="body-md c-variant pretty"><span class="d-only">Full-stack AI-powered business intelligence system enabling users to retrieve company policies and query structured business records using natural language. Combines a pgvector Retrieval-Augmented Generation pipeline with a Text-to-SQL engine powered by locally hosted LLMs via Ollama.</span><span class="m-only">Full-stack AI business intelligence system combining pgvector RAG document search with a natural-language Text-to-SQL engine powered by local Ollama LLMs and PostgreSQL.</span></p>
+  <div class="outcome"><p class="body-sm pretty"><strong>Key Outcome:</strong> Grounded conversational responses in real PostgreSQL employee, salary, department, and expenditure records alongside retrieved company documents.</p></div>
+  <div class="chips d-block"><span class="label-md chip">TypeScript</span><span class="label-md chip">React</span><span class="label-md chip">Node.js</span><span class="label-md chip">PostgreSQL</span><span class="label-md chip">pgvector</span><span class="label-md chip">Ollama</span></div><div class="chips m-block"><span class="label-md chip">TypeScript</span><span class="label-md chip">React</span><span class="label-md chip">PostgreSQL</span><span class="label-md chip">pgvector</span><span class="label-md chip">Ollama</span></div>
+  <div class="pt2"><div class="link-row"><a href="https://github.com/SKC31/Business-ai" target="_blank" rel="noopener noreferrer" class="link"><span>Source on GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</div><div class="media"><div class="plate"><div class="plate-img ar-video"><img src="assets/images/business-ai.png" alt="Business AI system interface showing the natural-language business intelligence dashboard" width="1600" height="800" onerror="this.hidden=true;this.nextElementSibling.hidden=false" loading="lazy" decoding="async"><div class="placeholder" role="img" aria-label="Screenshot not available" hidden><span class="label-md upper">Screenshot not yet available</span></div></div></div></div></article>
+  <article data-category="product-ui ai-systems" class="project-item grid12 case-wide"><div class="media"><div class="plate"><div class="plate-img ar-video"><img src="assets/images/fetulo.jpg" alt="FETULO Fitness Platform landing page: “Evolve your performance”" width="1600" height="800" loading="lazy" decoding="async"></div></div></div><div class="body">
+  <div class="case-meta"><span class="label-md c-secondary tnum">CASE 02 — SAAS PLATFORM</span><span class="label-md c-variant right">END-TO-END</span></div>
+  <h3 class="headline-lg c-on balance">FETULO Fitness Platform</h3>
+  <p class="body-md c-variant pretty"><span class="d-only">Architected and engineered a full-stack coaching platform for personal trainers to manage and track athletes, covering relational database design, secure authentication, a 6-step user onboarding flow, and a real-time dashboard backed by Supabase database triggers.</span><span class="m-only">Full-stack coaching platform for personal trainers to manage athletes, featuring a 6-step onboarding flow, secure auth, and real-time Supabase database triggers.</span></p>
+  <div class="outcome"><p class="body-sm pretty"><strong>Key Outcome:</strong> Delivered real-time data synchronization and reliable trainer-trainee workflow communication using Claude-assisted architecture planning and debugging.</p></div>
+  <div class="chips d-block"><span class="label-md chip">Next.js</span><span class="label-md chip">Tailwind CSS</span><span class="label-md chip">Supabase</span><span class="label-md chip">Resend</span><span class="label-md chip">Vercel</span></div><div class="chips m-block"><span class="label-md chip">Next.js</span><span class="label-md chip">Tailwind CSS</span><span class="label-md chip">Supabase</span><span class="label-md chip">Resend</span></div>
+  <div class="pt2"><div class="link-row"><a href="https://fetulo.vercel.app" target="_blank" rel="noopener noreferrer" class="link"><span>View Live Project</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31/FETULO" target="_blank" rel="noopener noreferrer" class="link"><span>Source on GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</div></article>
+  <article data-category="ai-systems" class="project-item grid12 case-wide rev"><div class="body">
+  <div class="case-meta"><span class="label-md c-secondary tnum">CASE 03 — AI &amp; CAMPUS ASSISTANT</span><span class="label-md c-variant right">RAG ASSISTANT</span></div>
+  <h3 class="headline-lg c-on balance">UNZA-Compass</h3>
+  <p class="body-md c-variant pretty"><span class="d-only">AI-powered assistant platform to help University of Zambia students navigate registration, faculties, and campus information. Built a retrieval-augmented chat system that grounds LLM responses in a structured knowledge base, alongside a secure admin dashboard for managing content, monitoring student questions, and reviewing feedback.</span><span class="m-only">AI assistant helping UNZA students navigate registration, faculties, and campus information, with a RAG chat system and a secure admin dashboard.</span></p>
+  
+  <div class="chips d-block"><span class="label-md chip">Next.js</span><span class="label-md chip">TypeScript</span><span class="label-md chip">Python</span><span class="label-md chip">FastAPI</span><span class="label-md chip">PostgreSQL</span><span class="label-md chip">Gemini API</span></div><div class="chips m-block"><span class="label-md chip">Next.js</span><span class="label-md chip">Python</span><span class="label-md chip">FastAPI</span><span class="label-md chip">PostgreSQL</span><span class="label-md chip">Gemini API</span></div>
+  <div class="pt2"><div class="link-row"><a href="https://frontend-henna-psi-23.vercel.app" target="_blank" rel="noopener noreferrer" class="link"><span>View Live Project</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31/unza-compass" target="_blank" rel="noopener noreferrer" class="link"><span>Source on GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</div><div class="media"><div class="plate"><div class="plate-img ar-video"><img src="assets/images/unza-compass.jpg" alt="UNZA-Compass AI assistant interface" width="1600" height="800" loading="lazy" decoding="async"></div></div></div></article>
+  <div class="grid12 pair" data-group><article data-category="product-ui" class="project-item">
+  <div class="plate"><div class="plate-img ar-43"><img style="object-position:0% 50%" src="assets/images/cings.jpg" alt="CINGS Enterprises website hero: “Giving smartness to your business”" width="1600" height="800" loading="lazy" decoding="async"></div></div>
+  <div class="case-meta pt1"><span class="label-md c-secondary tnum"><span class="d-only">CASE 04 — CLIENT CONSULTANCY PLATFORM</span><span class="m-only">CASE 04 — CLIENT PLATFORM</span></span><span class="label-md c-variant right">HTML / CSS / JS / VERCEL</span></div>
+  <h3 class="headline-md"><span class="d-only">CINGS Enterprises Website</span><span class="m-only">CINGS Enterprises Website</span></h3>
+  <p class="body-md c-variant pretty"><span class="d-only">Delivered a client-facing web platform for a Zambian business consultancy end-to-end, from Figma prototyping through development, custom analytics dashboards, and technical SEO that improved visibility in Lusaka and Sesheke markets.</span><span class="m-only">End-to-end consultancy website with custom analytics dashboards and technical SEO for Lusaka and Sesheke markets.</span></p>
+  <div class="chips d-block"><span class="label-md chip">HTML</span><span class="label-md chip">CSS</span><span class="label-md chip">JavaScript</span><span class="label-md chip">Vercel</span></div><div class="chips m-block"><span class="label-md chip">HTML</span><span class="label-md chip">CSS</span><span class="label-md chip">JavaScript</span><span class="label-md chip">Vercel</span></div>
+  <div><div class="link-row"><a href="https://www.cingsenterprises.com/" target="_blank" rel="noopener noreferrer" class="link"><span>View Live Project</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31/CINGS" target="_blank" rel="noopener noreferrer" class="link"><span>Source on GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</article><article data-category="ai-systems" class="project-item">
+  <div class="plate"><div class="plate-img ar-43"><img style="object-position:4% 50%" src="assets/images/medtrack.jpg" alt="MedTrack login screen: “Smarter equipment maintenance tracking”" width="1600" height="800" loading="lazy" decoding="async"></div></div>
+  <div class="case-meta pt1"><span class="label-md c-secondary tnum"><span class="d-only">CASE 05 — CLINICAL ENGINEERING</span><span class="m-only">CASE 05 — CLINICAL ENGINEERING</span></span><span class="label-md c-variant right">JAVA + RENDER</span></div>
+  <h3 class="headline-md"><span class="d-only">MedTrack (Maintenance Tracking System)</span><span class="m-only">MedTrack (Maintenance Tracking)</span></h3>
+  <p class="body-md c-variant pretty"><span class="d-only">Engineered the software architecture for a clinical engineering tracking system managing medical equipment maintenance and compliance, including Supabase database design, authentication, and automated safety compliance status monitoring.</span><span class="m-only">Clinical engineering tracking system managing medical equipment maintenance and automated safety compliance monitoring.</span></p>
+  <div class="chips d-block"><span class="label-md chip">Java</span><span class="label-md chip">Supabase</span><span class="label-md chip">Render</span><span class="label-md chip">Figma</span></div><div class="chips m-block"><span class="label-md chip">Java</span><span class="label-md chip">Supabase</span><span class="label-md chip">Render</span><span class="label-md chip">Figma</span></div>
+  <div><div class="link-row"><a href="https://med-track-coral.vercel.app/" target="_blank" rel="noopener noreferrer" class="link"><span>View Live Project</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31/MedTrack" target="_blank" rel="noopener noreferrer" class="link"><span>Source on GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</article></div>
+  <div class="more stack" data-group>
+   <div class="more-label"><span class="label-md upper c-variant">ADDITIONAL SHIPPED PLATFORMS</span></div>
+   <article data-category="product-ui" class="project-item row-item">
+  <div class="n"><span class="label-md c-secondary tnum">06</span></div>
+  <div class="row-meta-m"><span class="label-md c-secondary">06 / EVENT &amp; ADMIN</span><span class="label-md c-variant">NEXT.JS · SUPABASE</span></div>
+  <div class="h"><h3 class="title-lg">Wedding Invitation &amp; Guest Management System</h3><span class="label-md c-variant sub-label">EVENT &amp; ADMIN SYSTEM</span></div>
+  <div class="p"><p class="body-md c-variant pretty"><span class="d-only">Full-stack digital wedding invitation and guest management platform featuring an interactive invitation, RSVP registration workflow, monetary gift preferences, duplicate detection, and an administrative approval dashboard built for future check-in system integration.</span><span class="m-only">Interactive invitation, RSVP registration, gift preferences, duplicate detection, and admin approval dashboard backed by Supabase and PostgreSQL.</span></p></div>
+  <div class="a"><span class="label-md c-variant meta-d">Next.js / React / PostgreSQL / Tailwind CSS</span>
+   <div class="link-row"><a href="https://chiko-chichi.vercel.app" target="_blank" rel="noopener noreferrer" class="link-plain"><span>Live Site</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31/Chiko-Chichi" target="_blank" rel="noopener noreferrer" class="link-plain"><span>GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</article>
+   <article data-category="product-ui" class="project-item row-item">
+  <div class="n"><span class="label-md c-secondary tnum">07</span></div>
+  <div class="row-meta-m"><span class="label-md c-secondary">07 / WEB APPLICATION</span><span class="label-md c-variant">JS · CI/CD · VERCEL</span></div>
+  <div class="h"><h3 class="title-lg">Zambian Kitchen</h3><span class="label-md c-variant sub-label">CULINARY DISCOVERY WEB APP</span></div>
+  <div class="p"><p class="body-md c-variant pretty"><span class="d-only">Built a responsive web application for local culinary discovery, focused on clean recipe browsing, efficient data handling, and a GitHub/Vercel CI/CD pipeline for high availability and rapid iteration.</span><span class="m-only">Responsive local culinary discovery app with efficient recipe data handling and GitHub/Vercel CI/CD.</span></p></div>
+  <div class="a"><span class="label-md c-variant meta-d">JavaScript / CI/CD / Vercel</span>
+   <div class="link-row"><a href="https://zambian-kitchen.vercel.app/" target="_blank" rel="noopener noreferrer" class="link-plain"><span>Live Site</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31/Zambian-Kitchen" target="_blank" rel="noopener noreferrer" class="link-plain"><span>GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+</article>
+  </div>
+ </div>
+</section>
 
-        <!-- Skills -->
-        <section id="skills">
-            <h2 class="section-title">Skills</h2>
-            <div class="skills-container">
-                <div class="skills-card">
-                    <div class="skills-scroll-area" id="skillsScroll">
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="graphic_desgn.png" alt="Graphic Design"></div>
-                            <div class="skill-name">Graphic Design</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="software_development.png" alt="Software Development"></div>
-                            <div class="skill-name">Software Development</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="Full_stack.png" alt="Full Stack Development"></div>
-                            <div class="skill-name">Full Stack Development</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="github.png" alt="GitHub"></div>
-                            <div class="skill-name">Git Hub</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="ux_ui_design.png" alt="UX/UI Design"></div>
-                            <div class="skill-name">UX/UI Design</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="database.png" alt="Database"></div>
-                            <div class="skill-name">Database Administration</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="hosting.png" alt="Hosting"></div>
-                            <div class="skill-name">Hosting</div>
-                        </div>
-                        <div class="skill-item">
-                            <div class="skill-icon"><img src="proj.webp" alt="Project Management"></div>
-                            <div class="skill-name">Project Managemnet</div>
-                        </div>
-                    </div>
-                    <div class="scroll-indicator">
-                        <span>SCROLL</span>
-                        <span class="scroll-arrow">→</span>
-                    </div>
-                </div>
-            </div>
-        </section>
+<section id="skills" class="section wrap" aria-labelledby="skills-heading">
+ <div class="grid12 skills-head">
+  <div class="l"><span class="label-md upper c-secondary"><span class="d-only">04 / TECHNICAL CAPABILITIES</span><span class="m-only">04 / TECHNICAL SKILLS</span></span><h2 id="skills-heading" class="headline-lg">Tools, Languages &amp; Craft</h2></div>
+  <div class="r"><p class="body-lg pretty">A practical stack spanning systems programming, full-stack web frameworks, relational &amp; vector databases, interface design, and AI-assisted software engineering.</p></div>
+ </div>
+ <div class="skill-grid"><div class="skill"><span class="label-md c-secondary">01 / LANGUAGES</span><h3 class="title-lg">Programming</h3><ul><li class="label-md">JavaScript</li><li class="label-md">TypeScript</li><li class="label-md">Python</li><li class="label-md">Java</li><li class="label-md">C++</li><li class="label-md">HTML &amp; CSS</li></ul></div><div class="skill"><span class="label-md c-secondary">02 / FRONTEND &amp; DESIGN</span><h3 class="title-lg">Interface Engineering</h3><ul><li class="label-md">React</li><li class="label-md">Next.js</li><li class="label-md">Tailwind CSS</li><li class="label-md">Figma</li><li class="label-md">Graphic Design</li><li class="label-md">Responsive Design</li></ul></div><div class="skill"><span class="label-md c-secondary">03 / BACKEND &amp; DATA</span><h3 class="title-lg">Databases &amp; APIs</h3><ul><li class="label-md">Node.js</li><li class="label-md">Express.js</li><li class="label-md">PostgreSQL</li><li class="label-md">pgvector</li><li class="label-md">Supabase (Auth / RT)</li><li class="label-md">REST APIs</li></ul></div><div class="skill alt"><span class="label-md c-secondary">04 / AI WORKFLOWS</span><h3 class="title-lg">AI-Assisted Development</h3><ul><li class="label-md">Claude</li><li class="label-md">Ollama</li><li class="label-md">RAG Pipelines</li><li class="label-md">Text-to-SQL</li><li class="label-md">Rapid Prototyping</li></ul></div><div class="skill alt"><span class="label-md c-secondary">05 / CLOUD &amp; OPS</span><h3 class="title-lg">Deployment &amp; Tooling</h3><ul><li class="label-md">Vercel</li><li class="label-md">Render</li><li class="label-md">Git &amp; GitHub</li><li class="label-md">Vite</li><li class="label-md">Resend</li></ul></div><div class="skill alt"><span class="label-md c-secondary">06 / FOUNDATIONS</span><h3 class="title-lg">Systems &amp; Documentation</h3><ul><li class="label-md">Linux Fundamentals</li><li class="label-md">Networking (CCNA)</li><li class="label-md">Database Management</li><li class="label-md">Technical Docs</li></ul></div></div>
+ <div class="skills-m"><div><span class="label-md c-primary">LANGUAGES</span><ul class="chips"><li class="label-md">JavaScript</li><li class="label-md">TypeScript</li><li class="label-md">Python</li><li class="label-md">Java</li><li class="label-md">C++</li><li class="label-md">HTML &amp; CSS</li></ul></div><div><span class="label-md c-primary">FRONTEND &amp; DESIGN</span><ul class="chips"><li class="label-md">React</li><li class="label-md">Next.js</li><li class="label-md">Tailwind CSS</li><li class="label-md">Figma</li><li class="label-md">Graphic Design</li><li class="label-md">Responsive Design</li></ul></div><div><span class="label-md c-primary">BACKEND &amp; DATA</span><ul class="chips"><li class="label-md">Node.js</li><li class="label-md">Express.js</li><li class="label-md">PostgreSQL</li><li class="label-md">pgvector</li><li class="label-md">Supabase (Auth / RT)</li><li class="label-md">REST APIs</li></ul></div><div><span class="label-md c-primary">AI WORKFLOWS</span><ul class="chips"><li class="label-md">Claude</li><li class="label-md">Ollama</li><li class="label-md">RAG Pipelines</li><li class="label-md">Text-to-SQL</li><li class="label-md">Rapid Prototyping</li></ul></div><div><span class="label-md c-primary">CLOUD &amp; OPS</span><ul class="chips"><li class="label-md">Vercel</li><li class="label-md">Render</li><li class="label-md">Git &amp; GitHub</li><li class="label-md">Vite</li><li class="label-md">Resend</li></ul></div><div><span class="label-md c-primary">FOUNDATIONS</span><ul class="chips"><li class="label-md">Linux Fundamentals</li><li class="label-md">Networking (CCNA)</li><li class="label-md">Database Management</li><li class="label-md">Technical Docs</li></ul></div></div>
+</section>
 
-        <!-- Projects -->
-        <section id="projects">
-            <h2 class="section-title">Projects</h2>
-            <div class="projects-grid">
+<section id="experience" class="section exp wrap" aria-labelledby="experience-heading">
+ <div class="grid12">
+  <div class="e-l"><span class="label-md upper c-secondary"><span class="d-only">05 / PROFESSIONAL EXPERIENCE</span><span class="m-only">05 / EXPERIENCE</span></span><h2 id="experience-heading" class="headline-lg">Work &amp; Leadership</h2>
+   <p class="body-md pretty">Hands-on software delivery, technical documentation leadership, and team coordination across client-facing engagements.</p></div>
+  <div class="e-r"><div class="role"><div class="when"><span class="label-md c-primary tnum">OCT 2026 — FEB 2027</span><span class="label-md c-variant">15-WEEK ENGAGEMENT</span></div>
+<div class="what"><div class="top"><h3 class="headline-sm">Team Lead — Software Development</h3><span class="label-md c-secondary">NDA PROJECT</span></div>
+<span class="title-md c-primary">Gladtidings Software Limited</span><ul class="body-md"><li>Led a software development team responsible for delivering a web-based application.</li><li>Coordinated team activities, facilitated technical discussions, and supported requirements gathering and project planning.</li><li>Contributed to defining project scope, functional requirements, and technology selection.</li></ul></div></div><div class="role"><div class="when"><span class="label-md c-primary tnum">2026 — ONGOING</span><span class="label-md c-variant">LUSAKA, ZAMBIA</span></div>
+<div class="what"><div class="top"><h3 class="headline-sm">Documentation Lead</h3></div>
+<span class="title-md c-primary">SparkNext Learning Hub</span><ul class="body-md"><li>Prepares technical documentation and presentations for training programs.</li><li>Maintains structured archives of minutes, reports, proposals, and event documentation.</li><li>Oversees a documentation team, delegating tasks and ensuring standardized formatting.</li></ul></div></div><div class="role"><div class="when"><span class="label-md c-primary tnum">2023 — ONGOING</span><span class="label-md c-variant">CLIENT SYSTEMS</span></div>
+<div class="what"><div class="top"><h3 class="headline-sm">Software Engineer</h3></div>
+<span class="title-md c-primary">CINGS Enterprises</span><ul class="body-md"><li>Design, development, and deployment of client-facing websites and business systems.</li><li>Technical support and troubleshooting for digital tools.</li></ul></div></div></div>
+  <div class="exp-m"><div><span class="label-md c-secondary tnum">OCT 2026 — FEB 2027 · NDA</span><h3 class="headline-sm">Team Lead — Software Development</h3><span class="title-md c-primary">Gladtidings Software Limited</span><p class="body-sm pretty">Led a 15-week software development engagement delivering a web-based application—coordinating team activities, scope, requirements, and technology selection.</p></div><div><span class="label-md c-secondary tnum">2026 — ONGOING</span><h3 class="headline-sm">Documentation Lead</h3><span class="title-md c-primary">SparkNext Learning Hub</span><p class="body-sm pretty">Prepares technical documentation and presentations, maintains structured archives, and oversees the documentation team.</p></div><div><span class="label-md c-secondary tnum">2023 — ONGOING</span><h3 class="headline-sm">Software Engineer</h3><span class="title-md c-primary">CINGS Enterprises</span><p class="body-sm pretty">Design, development, and deployment of client-facing websites and systems alongside technical support.</p></div></div>
+ </div>
+</section>
 
-                <!-- Project 1: Zambian Kitchen -->
-                <div class="project-card">
-                    <img class="project-screenshot" src="zambian-kitchen-screenshot.png" alt="Zambian Kitchen Screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="project-screenshot-placeholder" style="display:none;">[ screenshot ]</div>
-                    <div class="project-body">
-                        <div class="project-name">Zambian Kitchen</div>
-                        <div class="project-description">
-                            A web app celebrating Zambian cuisine — browse traditional recipes, explore local ingredients, and discover the flavours of Zambia.
-                        </div>
-                        <div class="project-tags">
-                            <span class="project-tag">HTML</span>
-                            <span class="project-tag">CSS</span>
-                            <span class="project-tag">JavaScript</span>
-                            <span class="project-tag">Vercel</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/SKC31/Zambian-Kitchen" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> GitHub</a>
-                            <a href="https://zambian-kitchen.vercel.app/" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> Live Demo</a>
-                        </div>
-                    </div>
-                </div>
+<section id="education" class="section wrap" aria-labelledby="education-heading">
+ <div class="edu-head"><span class="label-md upper c-secondary"><span class="d-only">06 / EDUCATION &amp; QUALIFICATIONS</span><span class="m-only">06 / EDUCATION</span></span>
+  <h2 id="education-heading" class="headline-lg"><span class="d-only">Academic Background &amp; Certifications</span><span class="m-only">Academic &amp; Certifications</span></h2></div>
+ <div class="grid12">
+  <div class="edu-l">
+   <div class="card low"><span class="label-md c-secondary tnum">2024 — ONGOING (4TH YEAR)</span><h3 class="headline-sm">BCompSc in Software Engineering</h3><p class="body-md">The University of Zambia — Bachelor of Computer Science in Software Engineering</p></div>
+   <div class="card"><span class="label-md c-variant tnum">COMPLETED 2022</span><h3 class="headline-sm">Grade 12 Certificate</h3><p class="body-md">Malundu Secondary School</p></div>
+   <div class="member"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg><div><span class="label-md upper c-variant">PROFESSIONAL MEMBERSHIP</span><span class="title-md">Information and Communication Technology Association of Zambia (ICTAZ)</span></div></div>
+  </div>
+  <div class="edu-r"><div class="cert-head"><span class="label-md upper c-variant">PROFESSIONAL CERTIFICATIONS</span></div><div class="certs"><div class="cert"><div><h4 class="title-md">Cisco Certified Network Associate (CCNA)</h4><p class="body-sm">University of Zambia through Cisco Networking Academy</p></div><span class="label-md c-primary tnum yr">2026</span></div><div class="cert"><div><h4 class="title-md">Project Management and Planning</h4><p class="body-sm">University of Zambia</p></div><span class="label-md c-primary tnum yr">2026</span></div><div class="cert"><div><h4 class="title-md">Intro to Cloud Engineering (AWS)</h4><p class="body-sm">Codewrkx</p></div><span class="label-md c-primary tnum yr">2026</span></div><div class="cert"><div><h4 class="title-md">Responsive Web Design</h4><p class="body-sm">FreeCodeCamp</p></div><span class="label-md c-secondary tnum yr">2026 — Ongoing</span></div><div class="cert"><div><h4 class="title-md">IT Essentials</h4><p class="body-sm">University of Zambia through Cisco Networking Academy</p></div><span class="label-md c-variant tnum yr">2025</span></div><div class="cert"><div><h4 class="title-md">Linux Unhatched</h4><p class="body-sm">University of Zambia through Cisco Networking Academy</p></div><span class="label-md c-variant tnum yr">2025</span></div><div class="cert"><div><h4 class="title-md">C++ Essentials 1</h4><p class="body-sm">University of Zambia through Cisco Networking Academy</p></div><span class="label-md c-variant tnum yr">2025</span></div></div></div>
+  <div class="edu-m">
+   <div class="stack" style="gap:16px">
+    <div class="card low"><span class="label-md c-secondary tnum">2024 — ONGOING (4TH YEAR)</span><h3 class="headline-sm">BSc in Software Engineering</h3><p class="body-sm">The University of Zambia · ICTAZ Member</p></div>
+    <div class="card"><span class="label-md c-variant tnum">COMPLETED 2022</span><h3 class="headline-sm">Grade 12 Certificate</h3><p class="body-sm">Malundu Secondary School</p></div>
+   </div>
+   <div class="certs-m"><div><span class="body-md">Cisco Certified Network Associate (CCNA)</span><span class="label-md c-primary tnum yr">2026</span></div><div><span class="body-md">Project Management &amp; Planning (UNZA)</span><span class="label-md c-primary tnum yr">2026</span></div><div><span class="body-md">Intro to Cloud Engineering (AWS) — Codewrkx</span><span class="label-md c-primary tnum yr">2026</span></div><div><span class="body-md">Responsive Web Design (FreeCodeCamp)</span><span class="label-md c-secondary tnum yr">2026</span></div><div><span class="body-md">IT Essentials, Linux Unhatched, C++ Essentials 1</span><span class="label-md c-variant tnum yr">2025</span></div></div>
+  </div>
+ </div>
+</section>
 
-                 <!-- Fetulo -->
-                <div class="project-card">
-                    <img class="project-screenshot" src="fetulo.png" alt="fetulo Screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="project-screenshot-placeholder" style="display:none;">[ screenshot ]</div>
-                    <div class="project-body">
-                        <div class="project-name">FETULO</div>
-                        <div class="project-description">
-                            FETULO is a performance-based fitness platform that provides structured workout programs, nutrition guidance, and direct access to a trainer for coaching and accountability.
-                        </div>
-                        <div class="project-tags">
-                            <span class="project-tag">HTML</span>
-                            <span class="project-tag">CSS</span>
-                            <span class="project-tag">JavaScript</span>
-                            <span class="project-tag">Vercel</span>
-                            <span class="project-tag">Next.js</span>
-                            <span class="project-tag">Tailwind CSS</span>
-                            <span class="project-tag">Resend</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/SKC31/FETULO" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> GitHub</a>
-                            <a href="https://fetulo.vercel.app" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> Live Demo</a>
-                        </div>
-                    </div>
-                </div>
-                 <!-- wedding card -->
-                <div class="project-card">
-                    <img class="project-screenshot" src="Card.png" alt="digital invitation Screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="project-screenshot-placeholder" style="display:none;">[ screenshot ]</div>
-                    <div class="project-body">
-                        <div class="project-name">Wedding Card WebApp</div>
-                        <div class="project-description">
-                            Digital wedding invitation and guest management platform featuring an interactive wedding card, RSVP registration workflow, monetary gift preferences, guest-list management, and an administrative dashboard.
-                        </div>
-                        <div class="project-tags">
-                            <span class="project-tag">Next.js</span>
-                            <span class="project-tag">React</span>
-                            <span class="project-tag">JavaScript</span>
-                            <span class="project-tag">Vercel</span>
-                            <span class="project-tag">PostgreSQL</span>
-                            <span class="project-tag">Tailwind CSS</span>
-                            <span class="project-tag">Supabase</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/SKC31/Chiko-Chichi" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> GitHub</a>
-                            <a href="https://chiko-chichi.vercel.app" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> Live Demo</a>
-                        </div>
-                    </div>
-                </div>
-                 <!-- UNZA-Compass -->
-                <div class="project-card">
-                    <img class="project-screenshot" src="comp.png" alt="UNZA-Compass Screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="project-screenshot-placeholder" style="display:none;">[ screenshot ]</div>
-                    <div class="project-body">
-                        <div class="project-name">UNZA-Compass</div>
-                        <div class="project-description">
-                            AI-powered assistant platform to help University of Zambia students navigate registration, faculties, and campus information. Built a retrieval-augmented chat system that grounds LLM responses in a structured knowledge base, alongside a secure admin dashboard for managing content, monitoring student questions, and reviewing feedback.
-                        </div>
-                        <div class="project-tags">
-                            <span class="project-tag">Next.js</span> 
-                            <span class="project-tag">Python</span>
-                            <span class="project-tag">JavaScript</span>
-                            <span class="project-tag">Google Gemini API</span>
-                            <span class="project-tag">PostgreSQL</span>
-                            <span class="project-tag">Tailwind CSS</span>
-                            <span class="project-tag">FastAPIspan>
-                            <span class="project-tag">PostgreSQL</span>
-                            <span class="project-tag">TypeScript</span>
-                            <span class="project-tag">SQLAlchemy</span>
-                            <span class="project-tag">Render</span>
-                            <span class="project-tag">Vercel</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/SKC31/unza-compass" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> GitHub</a>
-                            <a href="https://frontend-henna-psi-23.vercel.app" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> Live Demo</a>
-                        </div>
-                    </div>
-                </div>
+<section id="contact" class="contact" aria-labelledby="contact-heading">
+ <div class="wrap"><div class="grid12 contact-grid">
+  <div class="contact-l">
+   <span class="label-md upper c-secondary">07 / CONTACT</span>
+   <h2 id="contact-heading" class="display-lg balance">Let’s build something <span class="italic c-primary">thoughtful.</span></h2>
+   <p class="body-lg pretty">Open to software engineering roles, UX/UI product collaborations, and full-stack builds through VOLTBIT Software.</p>
+   <div class="contact-actions">
+    <a href="mailto:sikeletekay@gmail.com" class="btn btn-primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg><span><span class="d-only">Email </span>sikeletekay@gmail.com</span></a>
+    <button type="button" id="copy-email-btn" class="btn btn-ghost" data-email="sikeletekay@gmail.com"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg><span id="copy-email-label">Copy Email</span></button>
+   </div>
+   <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
+  </div>
+  <div class="contact-r">
+   <div class="kv phone"><span class="label-md upper c-variant">PHONE &amp; LOCATION</span><a href="tel:+260979460277" class="title-md tnum">0979460277 · Lusaka, Zambia</a></div>
+   <div class="kv last"><span class="label-md upper c-variant">LINKS</span>
+    <div class="contact-links"><a href="www.linkedin.com/in/kaimbo-sikelete-34860827b" target="_blank" rel="noopener noreferrer" class="link-plain"><span>LinkedIn</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://voltbitsoftware.com/" target="_blank" rel="noopener noreferrer" class="link-plain"><span>voltbitsoftware.com</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a><a href="https://github.com/SKC31" target="_blank" rel="noopener noreferrer" class="link-plain"><span>github.com/SKC31</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v2h8.59L5 17.59 6.41 19 16 9.41V18h2V6z"/></svg></a></div></div>
+  </div>
+ </div></div>
+</section>
+</main>
 
-                <!-- Project 2: CINGS -->
-                <div class="project-card">
-                    <img class="project-screenshot" src="cings-screenshot.png" alt="CINGS Screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="project-screenshot-placeholder" style="display:none;">[ screenshot ]</div>
-                    <div class="project-body">
-                        <div class="project-name">CINGS</div>
-                        <div class="project-description">
-                            The official web presence for CINGS Enterprises — a clean, professional company site built and deployed for a real-world client.
-                        </div>
-                        <div class="project-tags">
-                            <span class="project-tag">HTML</span>
-                            <span class="project-tag">CSS</span>
-                            <span class="project-tag">JavaScript</span>
-                            <span class="project-tag">Vercel</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/SKC31/CINGS" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> GitHub</a>
-                            <a href="https://www.cingsenterprises.com/"_blank" class="project-link"><span class="link-arrow">&gt;</span> Live Demo</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Project 3: MedTrack -->
-                <div class="project-card">
-                    <img class="project-screenshot" src="medtrack-screenshot.png" alt="MedTrack Screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="project-screenshot-placeholder" style="display:none;">[ screenshot ]</div>
-                    <div class="project-body">
-                        <div class="project-name">MedTrack</div>
-                        <div class="project-description">
-                           A platform for recording, tracking and maintaining all healthcare equipment — from scheduling to fault reporting.
-                        </div>
-                        <div class="project-tags">
-                            <span class="project-tag">HTML</span>
-                            <span class="project-tag">CSS</span>
-                            <span class="project-tag">JavaScript</span>
-                            <span class="project-tag">Vercel</span>
-                            <span class="project-tag">Render</span>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/SKC31/MedTrack" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> GitHub</a>
-                            <a href="https://med-track-coral.vercel.app/" target="_blank" class="project-link"><span class="link-arrow">&gt;</span> Live Demo</a>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- Qualifications -->
-        <section id="qualifications">
-            <h2 class="section-title">Qualifications</h2>
-            <div class="qualifications-grid">
-                <div class="qual-column">
-                    <h3>Academic Qualifications</h3>
-                    <div class="qual-item">
-                        <div class="qual-title">Bachelor of Computer Science in Software Engineering</div>
-                        <div class="qual-subtitle">(ON-GOING)</div>
-                    </div>
-                    <div class="qual-item">
-                        <div class="qual-title">Highschool Certificate</div>
-                    </div>
-                </div>
-                <div class="divider"></div>
-                <div class="qual-column">
-                    <h3>Professional Qualifications(Certificates)</h3>
-                    <div class="qual-item"><div class="qual-title">IT Essentials</div></div>
-                    <div class="qual-item"><div class="qual-title">CCNA 1</div></div>
-                    <div class="qual-item"><div class="qual-title">C++ Essentials 1</div></div>
-                    <div class="qual-item"><div class="qual-title">Linux Unhatched</div></div>
-                    <div class="qual-item"><div class="qual-title">Project Management</div></div>
-                    <div class="qual-item"><div class="qual-title">Introduction to Agile Development and Scrum</div></div>
-                    <div class="qual-item"><div class="qual-title">UI/UX Design Fundamentals</div></div>
-                    <div class="qual-item"><div class="qual-title">UI/UX Wireframing and Prototyping with Figma</div></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Experience -->
-        <section id="experience">
-            <h2 class="section-title">Work Experience</h2>
-            <div class="experience-item">
-                <div class="job-title">Software Engineer <span class="company-name">at CINGS Enterprises</span></div>
-                <div class="job-period">2023 to present</div>
-            </div>
-            <div class="experience-item">
-                <div class="job-title">Documentation Lead <span class="company-name">at SparkNext Learning Hub</span></div>
-                <div class="job-period">2026 to present</div>
-            </div>
-        </section>
-
-        <!-- Hobbies -->
-        <section id="hobbies">
-            <h2 class="section-title">Hobbies</h2>
-            <div class="hobbies-grid">
-                <div class="hobby-card"><div class="hobby-icon">🎮</div><div class="hobby-name">GAMING</div></div>
-                <div class="hobby-card"><div class="hobby-icon">🌍</div><div class="hobby-name">TRAVELLING</div></div>
-                <div class="hobby-card"><div class="hobby-icon">🎧</div><div class="hobby-name">MUSIC</div></div>
-                <div class="hobby-card"><div class="hobby-icon">📚</div><div class="hobby-name">READING</div></div>
-            </div>
-        </section>
-
-        <!-- Contact -->
-        <section id="contact">
-            <h2 class="section-title">Contacts</h2>
-            <div class="contact-list">
-                <div class="contact-item">
-                    <div class="contact-icon"><img src="email.png" alt="Email"></div>
-                    <div class="contact-text">Email: sikeletekay@gmail.com</div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><img src="phone.png" alt="Phone"></div>
-                    <div class="contact-text">Phone: +260 979460277</div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><img src="whatsapp.png" alt="WhatsApp"></div>
-                    <div class="contact-text">WhatsApp: +260 954215515</div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <script>
-        // ── Hamburger toggle ──────────────────────────────────────────────
-        const hamburger = document.getElementById('hamburger');
-        const mobileNav = document.getElementById('mobileNav');
-
-        hamburger.addEventListener('click', () => {
-            hamburger.classList.toggle('open');
-            mobileNav.classList.toggle('open');
-        });
-
-        mobileNav.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                hamburger.classList.remove('open');
-                mobileNav.classList.remove('open');
-            });
-        });
-
-        // ── Active nav on scroll ──────────────────────────────────────────
-        const sections = document.querySelectorAll('section');
-        const navLinks = document.querySelectorAll('.nav-link');
-
-        window.addEventListener('scroll', () => {
-            let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                const sectionHeight = section.clientHeight;
-                if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
-                    current = section.getAttribute('id');
-                }
-            });
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href').substring(1) === current) {
-                    link.classList.add('active');
-                }
-            });
-        });
-
-        // ── Smooth scroll ─────────────────────────────────────────────────
-        navLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const targetSection = document.querySelector(link.getAttribute('href'));
-                targetSection.scrollIntoView({ behavior: 'smooth' });
-            });
-        });
-
-        // ── Typewriter ────────────────────────────────────────────────────
-        const introText = "Hi there. I'm Kaimbo Sikelete, a third year Software Engineering student at the University of Zambia, Lusaka Zambia.";
-        const typedContent = document.getElementById('typedContent');
-        let charIndex = 0;
-
-        function typeWriter() {
-            if (charIndex < introText.length) {
-                typedContent.textContent += introText.charAt(charIndex);
-                charIndex++;
-                setTimeout(typeWriter, 50);
-            }
-        }
-
-        setTimeout(typeWriter, 1000);
-    </script>
+<footer class="site-footer"><div class="wrap">
+ <span class="label-md c-variant foot-d">KAIMBO SIKELETE — SOFTWARE ENGINEER &amp; UX/UI DESIGNER</span><span class="label-md c-variant tnum foot-d">LUSAKA, ZAMBIA · © 2026</span>
+ <span class="label-md c-variant foot-m">KAIMBO SIKELETE — LUSAKA, ZAMBIA</span><span class="label-md c-variant tnum foot-m">© 2026 VOLTBIT SOFTWARE</span>
+</div></footer>
+<script src="js/main.js"></script>
 </body>
 </html>
